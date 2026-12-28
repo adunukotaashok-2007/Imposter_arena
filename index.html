@@ -1,177 +1,195 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>IMPOSTER ARENA</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IMPOSTER ARENA</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
 <body>
 
-  <div class="particles" id="particles"></div>
-  <canvas id="confetti-canvas"></canvas>
+<div class="particles" id="particles"></div>
+<canvas id="confetti-canvas"></canvas>
 
-  <div class="app">
+<div class="app">
 
-    <!-- HOME -->
-    <div id="screen-home" class="screen active">
-      <div class="hero">
-        <h1 class="logo">IMPOSTER<span> ARENA</span></h1>
-        <p class="tagline">TRUST NOBODY. FIND THE IMPOSTER!</p>
-      </div>
-
-      <div class="stats-row">
-        <div class="glass stat"><span class="sv" id="s-total">0</span><span class="sl">Matches</span></div>
-        <div class="glass stat"><span class="sv" id="s-crew">0</span><span class="sl">Crew Wins</span></div>
-        <div class="glass stat"><span class="sv" id="s-imp">0</span><span class="sl">Imposter Wins</span></div>
-      </div>
-
-      <h2 class="section-title">Choose Category</h2>
-      <div class="cat-grid">
-        <div class="glass cat naruto" onclick="pickCat('naruto')">
-          <div class="cat-emoji">🌀</div>
-          <h3>Naruto Ninjas</h3>
-          <p>Hidden Leaf & Akatsuki</p>
-        </div>
-        <div class="glass cat cricket" onclick="pickCat('cricket')">
-          <div class="cat-emoji">🏏</div>
-          <h3>Cricket Legends</h3>
-          <p>IPL & World Cup Stars</p>
-        </div>
-        <div class="glass cat tollywood" onclick="pickCat('tollywood')">
-          <div class="cat-emoji">🎬</div>
-          <h3>Tollywood</h3>
-          <p>Actors & Directors</p>
-        </div>
-      </div>
-
-      <div class="btn-stack">
-        <button class="btn primary glow" onclick="goSetup()">PLAY NOW</button>
-        <button class="btn outline" onclick="showHelp()">HOW TO PLAY</button>
-      </div>
-
-      <div class="footer-row">
-        <button class="small-btn" id="snd-btn" onclick="toggleSnd()">🔊 Sound ON</button>
-        <button class="small-btn" onclick="resetAll()">Reset Scores</button>
-      </div>
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="hero">
+      <h1 class="logo glitch" data-text="IMPOSTER ARENA">IMPOSTER<span> ARENA</span></h1>
+      <p class="tagline">TRUST NOBODY. FIND THE IMPOSTER!</p>
+      <div class="pulse-ring"></div>
     </div>
 
-    <!-- SETUP -->
-    <div id="screen-setup" class="screen">
-      <h2 class="page-title">MATCH SETUP</h2>
-      <div class="glass panel">
-        <label>Category</label>
-        <div class="sel-cat" id="disp-cat">NARUTO</div>
-
-        <label>Game Mode</label>
-        <select id="sel-mode" class="field">
-          <option value="1">Classic (1 Imposter)</option>
-          <option value="2">Double Imposter (2)</option>
-          <option value="3">Triple Imposter (3)</option>
-          <option value="reverse">Reverse (Only 1 knows secret)</option>
-        </select>
-
-        <label>Difficulty</label>
-        <select id="sel-diff" class="field">
-          <option value="easy">Easy</option>
-          <option value="medium" selected>Medium</option>
-          <option value="hard">Hard</option>
-          <option value="expert">Expert</option>
-        </select>
-
-        <label>Timer (seconds)</label>
-        <input type="number" id="sel-timer" class="field" value="120" min="30" max="600">
-
-        <label>Player Names (comma separated, 3-15)</label>
-        <textarea id="inp-names" class="field" rows="4" placeholder="Ravi, Priya, Arjun, Sneha..."></textarea>
-
-        <div class="btn-row">
-          <button class="btn outline" onclick="go('screen-home')">Back</button>
-          <button class="btn primary glow" onclick="startMatch()">START MATCH</button>
-        </div>
-      </div>
+    <div class="stats-row">
+      <div class="glass stat bounce-in" style="animation-delay:0.1s"><span class="sv" id="s-total">0</span><span class="sl">Matches</span></div>
+      <div class="glass stat bounce-in" style="animation-delay:0.2s"><span class="sv" id="s-crew">0</span><span class="sl">Crew Wins</span></div>
+      <div class="glass stat bounce-in" style="animation-delay:0.3s"><span class="sv" id="s-imp">0</span><span class="sl">Imposter Wins</span></div>
     </div>
 
-    <!-- ROLE REVEAL -->
-    <div id="screen-reveal" class="screen">
-      <h2 class="page-title">PRIVATE ROLE REVEAL</h2>
-      <p class="hint">Pass the phone to each player. Hide the screen!</p>
-      <div class="glass reveal-card">
-        <h3 id="rv-name">Player 1</h3>
-        <div class="secret-box" id="rv-secret">
-          <p>Tap to see your role privately</p>
-        </div>
-        <button class="btn primary" id="rv-show" onclick="showRole()">REVEAL MY ROLE</button>
-        <button class="btn outline" id="rv-next" onclick="nextReveal()" style="display:none">HIDE & PASS</button>
-      </div>
-      <div class="reveal-progress" id="rv-progress"></div>
+    <div class="btn-stack">
+      <button class="btn primary glow" onclick="go('screen-host-setup')">👑 HOST A GAME</button>
+      <button class="btn btn-join glow-green" onclick="go('screen-join')">📱 JOIN A GAME</button>
+      <button class="btn outline" onclick="showHelp()">HOW TO PLAY</button>
     </div>
 
-    <!-- GAMEPLAY -->
-    <div id="screen-play" class="screen">
-      <div class="play-header">
-        <h2>DISCUSSION</h2>
-        <div class="timer" id="timer-display">120</div>
-      </div>
-      <div class="glass turn-card">
-        <p>Current Speaker</p>
-        <h3 id="turn-name">Player</h3>
-        <button class="btn primary" onclick="nextTurn()">NEXT PLAYER</button>
-      </div>
-      <div class="glass">
-        <h4>All Players</h4>
-        <div class="player-tags" id="player-tags"></div>
-      </div>
-      <button class="btn danger glow" onclick="goVote()">START VOTING</button>
-    </div>
+    <p class="hint" style="margin-top:14px">Each player uses their own phone.<br>One player hosts, others join with the Room Code.</p>
 
-    <!-- VOTING -->
-    <div id="screen-vote" class="screen">
-      <h2 class="page-title">VOTE THE IMPOSTER</h2>
-      <p class="hint">Tap the player you suspect most</p>
-      <div class="vote-grid" id="vote-grid"></div>
-      <button class="btn primary glow" id="vote-submit" onclick="tallyVotes()" style="display:none">CONFIRM VOTE</button>
+    <div class="footer-row">
+      <button class="small-btn" id="snd-btn" onclick="toggleSnd()">🔊 Sound ON</button>
+      <button class="small-btn" onclick="resetAll()">Reset Scores</button>
     </div>
-
-    <!-- RESULTS -->
-    <div id="screen-result" class="screen">
-      <div class="glass result-card">
-        <h2 id="res-title" class="res-title">RESULT</h2>
-        <div id="res-body" class="res-body"></div>
-        <div id="guess-box" style="display:none">
-          <p class="hint">Imposter! Guess the secret name to steal victory:</p>
-          <input type="text" id="guess-input" class="field" placeholder="Type the name...">
-          <button class="btn gold" onclick="finalGuess()">SUBMIT GUESS</button>
-        </div>
-        <div class="btn-row" id="res-actions" style="display:none">
-          <button class="btn primary" onclick="goSetup()">REMATCH</button>
-          <button class="btn outline" onclick="go('screen-home')">HOME</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- HOW TO PLAY MODAL -->
-    <div id="modal-help" class="modal" style="display:none">
-      <div class="glass modal-box">
-        <h2>HOW TO PLAY</h2>
-        <ol>
-          <li>Enter 3-15 player names and pick a category.</li>
-          <li>Each player privately views their role (pass the phone).</li>
-          <li><b>Crew</b> members see the secret person's name.</li>
-          <li><b>Imposters</b> see only their role — they don't know the name!</li>
-          <li>Take turns giving clues about the secret person without saying the name.</li>
-          <li>Discuss and vote out the suspected imposter.</li>
-          <li>If the imposter is caught, they get ONE chance to guess the secret name.</li>
-          <li>Crew wins if the imposter is caught AND can't guess. Imposter wins otherwise!</li>
-        </ol>
-        <button class="btn primary" onclick="closeHelp()">GOT IT</button>
-      </div>
-    </div>
-
   </div>
 
-  <script src="data.js"></script>
-  <script src="script.js"></script>
+  <!-- HOST SETUP -->
+  <div id="screen-host-setup" class="screen">
+    <h2 class="page-title">HOST SETUP</h2>
+    <div class="glass panel">
+      <label>Your Name (Host)</label>
+      <input type="text" id="host-name" class="field" placeholder="Enter your name">
+
+      <label>Category</label>
+      <select id="sel-cat" class="field">
+        <option value="naruto">🌀 Naruto Ninjas</option>
+        <option value="cricket">🏏 Cricket Legends</option>
+        <option value="tollywood">🎬 Tollywood Cinema</option>
+      </select>
+
+      <label>Game Mode</label>
+      <select id="sel-mode" class="field">
+        <option value="1">Classic (1 Imposter)</option>
+        <option value="2">Double Imposter (2)</option>
+        <option value="3">Triple Imposter (3)</option>
+        <option value="reverse">Reverse (Only 1 knows secret)</option>
+      </select>
+
+      <label>Difficulty</label>
+      <select id="sel-diff" class="field">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+        <option value="expert">Expert</option>
+      </select>
+
+      <label>Discussion Timer (seconds)</label>
+      <input type="number" id="sel-timer" class="field" value="120" min="30" max="600">
+
+      <div class="btn-row">
+        <button class="btn outline" onclick="go('screen-home')">Back</button>
+        <button class="btn primary glow" onclick="hostGame()">CREATE ROOM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOIN -->
+  <div id="screen-join" class="screen">
+    <h2 class="page-title">JOIN GAME</h2>
+    <div class="glass panel">
+      <label>Your Name</label>
+      <input type="text" id="join-name" class="field" placeholder="Enter your name">
+
+      <label>Room Code (4 letters from Host)</label>
+      <input type="text" id="join-code" class="field code-input" placeholder="ABCD" maxlength="4">
+
+      <div id="join-status" class="join-status"></div>
+
+      <div class="btn-row">
+        <button class="btn outline" onclick="go('screen-home')">Back</button>
+        <button class="btn btn-join glow-green" onclick="joinGame()">JOIN ROOM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="screen-lobby" class="screen">
+    <h2 class="page-title">GAME LOBBY</h2>
+    <div class="glass" style="text-align:center;margin-bottom:16px">
+      <p class="hint">Share this code with your friends:</p>
+      <div class="room-code" id="lobby-code">----</div>
+    </div>
+    <div class="glass">
+      <h4>Players (<span id="lobby-count">0</span>/15)</h4>
+      <div class="player-tags" id="lobby-players"></div>
+    </div>
+    <button class="btn primary glow" id="btn-start" onclick="startMatch()" style="display:none;width:100%;margin-top:16px">🎮 START MATCH</button>
+    <p class="hint" id="lobby-wait" style="display:none;margin-top:16px">Waiting for host to start the match...</p>
+    <button class="btn outline" onclick="leaveGame()" style="width:100%;margin-top:12px">LEAVE</button>
+  </div>
+
+  <!-- ROLE -->
+  <div id="screen-role" class="screen">
+    <h2 class="page-title">YOUR ROLE</h2>
+    <p class="hint">Only YOU can see this on your phone.</p>
+    <div class="glass reveal-card">
+      <div class="secret-box" id="my-role-box"></div>
+      <button class="btn outline" id="btn-hide-role" onclick="hideMyRole()">HIDE MY ROLE</button>
+    </div>
+  </div>
+
+  <!-- DISCUSSION -->
+  <div id="screen-discussion" class="screen">
+    <div class="play-header">
+      <h2>DISCUSSION</h2>
+      <div class="timer" id="timer-display">120</div>
+    </div>
+    <div class="glass" style="margin-bottom:16px">
+      <p class="hint">Give clues out loud about the secret person.<br>Do NOT say the name directly!</p>
+    </div>
+    <div class="glass">
+      <h4>Players</h4>
+      <div class="player-tags" id="disc-players"></div>
+    </div>
+    <button class="btn danger glow" id="btn-govote" onclick="hostStartVote()" style="display:none">🗳️ START VOTING</button>
+    <p class="hint" id="disc-wait" style="display:none;margin-top:16px">Waiting for host to start voting...</p>
+  </div>
+
+  <!-- VOTE -->
+  <div id="screen-vote" class="screen">
+    <h2 class="page-title">VOTE THE IMPOSTER</h2>
+    <p class="hint">Tap the player you suspect most</p>
+    <div class="vote-grid" id="vote-grid"></div>
+    <div id="vote-progress" class="hint" style="margin-top:16px"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="glass result-card">
+      <h2 id="res-title" class="res-title">RESULT</h2>
+      <div id="res-body" class="res-body"></div>
+      <div id="guess-box" style="display:none">
+        <p class="hint">You were caught! Guess the secret name to steal victory:</p>
+        <input type="text" id="guess-input" class="field" placeholder="Type the name...">
+        <button class="btn gold" onclick="submitGuess()">SUBMIT GUESS</button>
+      </div>
+      <div class="btn-row" id="res-actions" style="display:none">
+        <button class="btn primary" id="btn-rematch" onclick="hostRematch()">REMATCH</button>
+        <button class="btn outline" onclick="leaveGame()">HOME</button>
+      </div>
+      <p class="hint" id="res-wait" style="display:none;margin-top:12px">Waiting for host...</p>
+    </div>
+  </div>
+
+  <!-- HELP -->
+  <div id="modal-help" class="modal" style="display:none">
+    <div class="glass modal-box">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li>One player taps <b>HOST A GAME</b> and shares the 4-letter Room Code.</li>
+        <li>Friends tap <b>JOIN A GAME</b> on their own phones and enter the code.</li>
+        <li>Host starts the match — every phone privately receives its role.</li>
+        <li><b>Crew</b> sees the secret name. <b>Imposters</b> see nothing!</li>
+        <li>Give clues out loud, discuss, then vote on your own phone.</li>
+        <li>Caught imposter gets ONE guess to steal the win.</li>
+      </ol>
+      <button class="btn primary" onclick="closeHelp()">GOT IT</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
